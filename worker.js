@@ -11,7 +11,8 @@ function salt(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>
 async function body(req){try{return await req.json()}catch{return {}}}
 async function user(req,env){const token=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("rubika_session="))?.slice(15);if(!token)return null;return await env.DB.prepare("SELECT u.id,u.email,u.phone,u.name,u.balance,u.is_owner,u.blocked FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await hash(token),Date.now()).first()}
 async function auth(req,env){const u=await user(req,env);if(!u)throw new Error("ابتدا وارد حساب شوید.");if(u.blocked)throw new Error("حساب شما مسدود شده است.");return u}
-const validEmail=s=>typeof s==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);\nconst normPhone=s=>String(s||"").replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[\s-]/g,"");
+const validEmail=s=>typeof s==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+const normPhone=s=>String(s||"").replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[\s-]/g,"");
 const fromB64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 async function tokenKey(env){if(!env.RUBIKA_TOKEN_KEY)throw new Error("کلید رمزنگاری اتصال روبیکا روی سرور تنظیم نشده است.");return crypto.subtle.importKey("raw",fromB64(env.RUBIKA_TOKEN_KEY),{name:"AES-GCM"},false,["encrypt","decrypt"])}
 async function encryptToken(token,env){const iv=crypto.getRandomValues(new Uint8Array(12)),key=await tokenKey(env),data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(token));return {iv:hex(iv),cipher:hex(data)}}
