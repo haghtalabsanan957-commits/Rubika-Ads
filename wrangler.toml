@@ -1,0 +1,13 @@
+name = "rubika-ads"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rubika-ads-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
