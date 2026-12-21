@@ -11,3 +11,6 @@ not_found_handling = "single-page-application"
 binding = "DB"
 database_name = "rubika-ads-db"
 database_id = "51592937-20d7-4b30-a5aa-1ea4e6a186fe"
+
+[vars]
+RUBIKA_BRIDGE_URL = "https://rubika-ads-bridge.onrender.com"
